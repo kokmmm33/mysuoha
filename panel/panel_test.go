@@ -15,11 +15,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/proxy"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/server"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/subgen"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/supervisor"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/proxy"
+	"github.com/kokmmm33/mysuoha/panel/internal/server"
+	"github.com/kokmmm33/mysuoha/panel/internal/subgen"
+	"github.com/kokmmm33/mysuoha/panel/internal/supervisor"
 )
 
 func TestPasswordHashing(t *testing.T) {
@@ -287,7 +287,7 @@ func TestServerAuthClientAPIAndArgoGuard(t *testing.T) {
 	}
 	rootBody, _ := io.ReadAll(resRoot.Body)
 	resRoot.Body.Close()
-	if !bytes.Contains(rootBody, []byte("New-Suoha")) {
+	if !bytes.Contains(rootBody, []byte("mysuoha")) {
 		t.Errorf("expected embedded Web UI HTML")
 	}
 

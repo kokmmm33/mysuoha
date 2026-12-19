@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
 )
 
 // RuntimeState holds dynamic runtime domains and detected network addresses.
@@ -436,7 +436,7 @@ func Generate(cfg config.PanelConfig, pref config.PreferredStore, rt RuntimeStat
 		updatedAt = "暂未上传 (当前使用默认与公共优选域名)"
 	}
 
-	summary := fmt.Sprintf(`======================== New-Suoha 节点与订阅信息 ========================
+	summary := fmt.Sprintf(`======================== mysuoha 节点与订阅信息 ========================
 %s
 ======================== 动态优选 IP 状态 ========================
 当前动态优选 IP 数量: %d 个

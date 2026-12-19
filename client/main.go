@@ -166,7 +166,7 @@ func main() {
 	}
 
 	apiURL := normalizeAPIURL(cfg.Server)
-	log.Printf("[启动] New-Suoha 客户端优选 IP 助手 (%s/%s)", runtime.GOOS, runtime.GOARCH)
+	log.Printf("[启动] mysuoha 客户端优选 IP 助手 (%s/%s)", runtime.GOOS, runtime.GOARCH)
 	log.Printf("[配置] 服务端接口: %s | 每次精选 Top %d | 端口: %d | 仅延迟(-dd): %v", apiURL, cfg.Top, cfg.Port, cfg.DisableD)
 
 	runTask := func() {

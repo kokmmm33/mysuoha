@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
 )
 
 // WSDispatcher inspects incoming request paths and forwards matching VLESS/Trojan WebSocket traffic to local Xray.

@@ -16,9 +16,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/firewall"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/subgen"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/firewall"
+	"github.com/kokmmm33/mysuoha/panel/internal/subgen"
 )
 
 var tryCloudflareRe = regexp.MustCompile(`https://([a-zA-Z0-9.-]+\.trycloudflare\.com)`)

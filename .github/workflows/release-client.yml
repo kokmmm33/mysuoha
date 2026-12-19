@@ -1,4 +1,4 @@
-name: Build and Release Suoha Panel & Client
+name: Build and Release mysuoha Panel & Client
 
 on:
   push:
@@ -178,6 +178,6 @@ jobs:
             gh release create "$TAG_NAME" artifacts/* \
               --repo "$REPO" \
               --target "${{ github.sha }}" \
-              --title "New-Suoha Web Panel & Preferred IP Client ($TAG_NAME)" \
+              --title "mysuoha Web Panel & Preferred IP Client ($TAG_NAME)" \
               --notes "Multi-arch static binaries for suoha-panel (Linux Web Control Panel) and suoha-client (Cross-platform Preferred IP Speedtest Uploader)."
           fi

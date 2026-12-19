@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
 )
 
 // DetectedPort represents an external-facing TCP/UDP listening port currently active on the VPS.
@@ -537,11 +537,11 @@ func inferServiceHint(port int, proto, proc, managedRole string) string {
 	case "SSH":
 		return "SSH 远程终端"
 	case "面板端口":
-		return "Suoha 面板与订阅网关"
+		return "mysuoha 面板与订阅网关"
 	case "Reality":
-		return "Suoha VLESS+Reality 直连"
+		return "mysuoha VLESS+Reality 直连"
 	case "IPv6-SS":
-		return "Suoha IPv6 Shadowsocks"
+		return "mysuoha IPv6 Shadowsocks"
 	}
 
 	pLow := strings.ToLower(proc)

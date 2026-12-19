@@ -454,7 +454,7 @@
     const plat = state.clientPlatform || "darwin-arm64";
     const isWin = plat.indexOf("windows-") === 0;
     const isMac = plat.indexOf("darwin-") === 0;
-    const repo = helper.release_repo || "kokmmm33/newsuoha.sh";
+    const repo = helper.release_repo || "kokmmm33/mysuoha";
     const asset = isWin ? `suoha-client-${plat}.exe` : `suoha-client-${plat}`;
     const token = helper.token || "";
     const serverUrl = resolveClientServerURL(helper);
@@ -2016,7 +2016,7 @@
     );
 
     $("btn-fw-sync").addEventListener("click", () =>
-      execFirewallAction("sync", "", "已同步放行 SSH、Suoha 面板/节点及系统中运行的其他服务端口")
+      execFirewallAction("sync", "", "已同步放行 SSH、mysuoha 面板/节点及系统中运行的其他服务端口")
     );
 
     $("btn-fw-enable").addEventListener("click", () => {

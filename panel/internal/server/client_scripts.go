@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
 )
 
-const defaultReleaseRepo = "kokmmm33/newsuoha.sh"
+const defaultReleaseRepo = "kokmmm33/mysuoha"
 
 func requestOriginBaseURL(r *http.Request, fallback string) string {
 	host := strings.TrimSpace(r.Host)

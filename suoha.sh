@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# New-Suoha Web 管理面板 一键安装与终端运维脚本
+# mysuoha Web 管理面板 一键安装与终端运维脚本
 # 支持系统: Debian / Ubuntu / CentOS / Fedora / Rocky / AlmaLinux (Systemd) & Alpine (OpenRC)
 # 支持架构: x86_64 (amd64) / aarch64 (arm64) / armv7l (armv7) / i386 (386)
 
 set -u
 
-SUOHA_REPO="${SUOHA_REPO:-kokmmm33/newsuoha.sh}"
+SUOHA_REPO="${SUOHA_REPO:-kokmmm33/mysuoha}"
 SUOHA_TAG="${SUOHA_TAG:-latest}"
 DATA_DIR="/opt/suoha"
 PANEL_BIN="${DATA_DIR}/suoha-panel"
@@ -221,8 +221,8 @@ register_service() {
         cat > "/etc/init.d/${SERVICE_NAME}" <<EOF
 #!/sbin/openrc-run
 
-name="New-Suoha Web Panel"
-description="New-Suoha Cloudflare Argo & Xray Web Control Panel"
+name="mysuoha Web Panel"
+description="mysuoha Cloudflare Argo & Xray Web Control Panel"
 command="${PANEL_BIN}"
 command_args="serve -data-dir ${DATA_DIR}"
 command_background=true
@@ -240,7 +240,7 @@ EOF
     else
         cat > "/etc/systemd/system/${SERVICE_NAME}.service" <<EOF
 [Unit]
-Description=New-Suoha Cloudflare Argo & Xray Web Panel
+Description=mysuoha Cloudflare Argo & Xray Web Panel
 After=network-online.target
 Wants=network-online.target
 
@@ -315,7 +315,7 @@ do_install() {
     service_restart
     sleep 1
     if [ "$(service_status_text)" = "running" ]; then
-        ok "New-Suoha Web 面板常驻服务已启动！后续在终端输入 ${CYAN}suoha${NC} 即可呼出管理菜单。"
+        ok "mysuoha Web 面板常驻服务已启动！后续在终端输入 ${CYAN}suoha${NC} 即可呼出管理菜单。"
     else
         warn "服务启动状态异常，请检查日志。"
     fi
@@ -334,7 +334,7 @@ do_update() {
 
 do_uninstall() {
     require_root
-    read -r -p "确定彻底卸载 New-Suoha 面板并清理所有配置与订阅文件吗？[y/N]: " confirm
+    read -r -p "确定彻底卸载 mysuoha 面板并清理所有配置与订阅文件吗？[y/N]: " confirm
     if [[ ! "${confirm:-N}" =~ ^[yY]$ ]]; then
         info "已取消卸载。"
         return 0
@@ -353,7 +353,7 @@ do_uninstall() {
     cleanup_legacy_processes
     rm -rf "$DATA_DIR" /opt/suoha_quick /var/www/suoha_sub
     rm -f "$GLOBAL_CMD" /etc/suoha_sub_port /etc/suoha_sub_uuid /etc/suoha_sub_token
-    ok "New-Suoha Web 面板及相关配置数据已全部卸载清理完毕。"
+    ok "mysuoha Web 面板及相关配置数据已全部卸载清理完毕。"
 }
 
 reality_submenu() {
@@ -518,7 +518,7 @@ interactive_menu() {
 
         echo ""
         echo "=========================================================="
-        echo "          New-Suoha Web 管理面板终端运维工具              "
+        echo "          mysuoha Web 管理面板终端运维工具              "
         echo "=========================================================="
         echo -e " 面板服务状态 : ${st_badge}"
         echo "----------------------------------------------------------"

@@ -1,3 +1,3 @@
-module github.com/kokmmm33/newsuoha.sh/panel
+module github.com/kokmmm33/mysuoha/panel
 
 go 1.22

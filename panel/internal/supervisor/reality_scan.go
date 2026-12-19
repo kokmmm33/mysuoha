@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
 )
 
 // RealityCandidate represents a built-in candidate SNI domain for VLESS Reality camouflage.

@@ -520,7 +520,7 @@ func (s *Store) syncLegacyFilesLocked() {
 	}
 }
 
-// DefaultFallbackDomains returns the classic New-Suoha public preferred CDN domains.
+// DefaultFallbackDomains returns the classic mysuoha public preferred CDN domains.
 func DefaultFallbackDomains() []FallbackDomain {
 	return []FallbackDomain{
 		{Host: "cf.090227.xyz", Port: 443, Label: "优选cf.090227", Enabled: true},

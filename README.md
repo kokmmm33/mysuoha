@@ -1,4 +1,4 @@
-# New-Suoha: Cloudflare Argo + Xray 可视化 Web 管理面板
+# mysuoha: Cloudflare Argo + Xray 可视化 Web 管理面板
 
 轻量、极速、零运行时依赖的 Cloudflare Argo 隧道与多协议优选节点 **Web 管理面板**。单静态 Go 二进制内嵌现代响应式前端，支持在主流 Linux VPS（Debian / Ubuntu / CentOS / Fedora / Alpine）上一键部署并常驻运行，可视化管控 **VLESS + Reality + XTLS-RPRX-Vision 直连节点**、**VLESS-WS**、**Trojan-WS** 与 **IPv6 Shadowsocks 直连共存**节点，内置**服务器可用 Reality SNI 域名扫描检测**、**单端口统一网关**、**永久固定订阅路径**、**二维码扫码导入**及**本地优选 IP 自动测速上传 (`suoha-client`)** 联动。
 
@@ -32,7 +32,7 @@
 * **多协议并发共存与无感热重载**：
   * 可视化开关与编辑 **VLESS-Reality-Vision 直连**、**VLESS-WS**、**Trojan-WS** 及 **IPv6 Shadowsocks 直连**节点参数（UUID/密码、SNI 域名、X25519 密钥对、WS 路径、节点前缀、TLS 端口），保存后精准热重载 Xray，不中断现有 Argo 隧道。
 * **自动放行防火墙端口 + 系统服务端口智能识别与 UFW 可视化管理**：
-  * **端口自动同步与防误伤保护**：面板绝不会未经确认自动开启 UFW；在用户手动启用 UFW、点击一键同步或 UFW 已处于启用状态时，自动扫描本机 `/proc/net` 与 Docker DNAT 映射（智能过滤 `127.0.0.1` 回环端口如 Caddy 管理口 `2019`），将本机 SSH、Suoha 面板/节点端口及 **Caddy (`80`/`443` TCP+UDP)、Nginx、Docker 等其他运行中外部服务**一并放行（同时严格保留用户已配置的来源 IP 白名单或显式 `DENY` 规则），避免误拦现有业务导致 Cloudflare `HTTP 522` 超时。
+  * **端口自动同步与防误伤保护**：面板绝不会未经确认自动开启 UFW；在用户手动启用 UFW、点击一键同步或 UFW 已处于启用状态时，自动扫描本机 `/proc/net` 与 Docker DNAT 映射（智能过滤 `127.0.0.1` 回环端口如 Caddy 管理口 `2019`），将本机 SSH、mysuoha 面板/节点端口及 **Caddy (`80`/`443` TCP+UDP)、Nginx、Docker 等其他运行中外部服务**一并放行（同时严格保留用户已配置的来源 IP 白名单或显式 `DENY` 规则），避免误拦现有业务导致 Cloudflare `HTTP 522` 超时。
   * **Web 面板【防火墙 (UFW)】板块**：内置 **「系统运行服务监听端口检测」** 实时表格与未放行拦截告警横幅，支持在网页端一键安装/安全启用/停用 UFW、单独或批量放行任意运行服务端口、添加自定义 `ALLOW` / `DENY` / `REJECT` / `LIMIT` 规则（支持单端口、端口段、协议及来源 IP/CIDR 限制），并对 SSH、面板及运行中的外部服务规则提供防误删二次确认。
 * **可视化优选管理 + 本地测速客户端联动**：
   * 面板支持手动增删改、多行批量粘贴优选 IP / 优选域名、编辑保底公共优选域名，以及一键切换 Cloudflare TLS 端口（`443` / `2053` / `2083` / `2087` / `2096` / `8443`）。
@@ -47,13 +47,13 @@
 使用 `root` 用户登录 VPS 终端，执行以下命令自动完成安装并启动常驻服务：
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/kokmmm33/newsuoha.sh/main/suoha.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/kokmmm33/mysuoha/main/suoha.sh)"
 ```
 
 如果系统未预装 `curl`，可使用 `wget`：
 
 ```bash
-bash -c "$(wget -qO- https://raw.githubusercontent.com/kokmmm33/newsuoha.sh/main/suoha.sh)"
+bash -c "$(wget -qO- https://raw.githubusercontent.com/kokmmm33/mysuoha/main/suoha.sh)"
 ```
 
 安装完成后，终端将直接打印：
@@ -138,7 +138,7 @@ powershell -ExecutionPolicy Bypass -Command "irm 'http://<VPS_IP>:<固定端口>
 
 ### 方式二：手动从 Releases 下载对应平台客户端执行
 
-前往 [GitHub Releases (`latest`)](https://github.com/kokmmm33/newsuoha.sh/releases/tag/latest) 下载与你设备匹配的可执行文件（或在面板【优选 IP 管理】中选择对应平台后直接复制命令）：
+前往 [GitHub Releases (`latest`)](https://github.com/kokmmm33/mysuoha/releases/tag/latest) 下载与你设备匹配的可执行文件（或在面板【优选 IP 管理】中选择对应平台后直接复制命令）：
 
 * **macOS Apple Silicon (M1/M2/M3/M4)**：`suoha-client-darwin-arm64`
 * **macOS Intel (x86_64)**：`suoha-client-darwin-amd64`

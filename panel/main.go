@@ -16,11 +16,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/firewall"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/server"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/subgen"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/supervisor"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/firewall"
+	"github.com/kokmmm33/mysuoha/panel/internal/server"
+	"github.com/kokmmm33/mysuoha/panel/internal/subgen"
+	"github.com/kokmmm33/mysuoha/panel/internal/supervisor"
 )
 
 //go:embed web/*
@@ -63,7 +63,7 @@ func main() {
 }
 
 func printUsage() {
-	fmt.Println(`New-Suoha Web 管理面板服务端 (suoha-panel)
+	fmt.Println(`mysuoha Web 管理面板服务端 (suoha-panel)
 
 用法:
   suoha-panel serve [-data-dir /opt/suoha]          启动常驻 Web 面板与统一网关服务
@@ -177,8 +177,8 @@ func runServe(args []string) {
 	activeSrv = srv
 	srvMu.Unlock()
 
-	ringLogs.Add("panel", fmt.Sprintf("New-Suoha Web 面板已启动，监听端口 :%d", listenPort))
-	log.Printf("[启动] New-Suoha Web 管理面板正在监听 :%d (数据目录: %s)", listenPort, store.DataDir())
+	ringLogs.Add("panel", fmt.Sprintf("mysuoha Web 面板已启动，监听端口 :%d", listenPort))
+	log.Printf("[启动] mysuoha Web 管理面板正在监听 :%d (数据目录: %s)", listenPort, store.DataDir())
 
 	go mgr.InitNetworkAndAutostart()
 	go func() {
@@ -974,7 +974,7 @@ func printPanelSummary(store *config.Store, plainPwd string) {
 	}
 
 	fmt.Println("==========================================================")
-	fmt.Println("             New-Suoha Web 管理面板信息                   ")
+	fmt.Println("             mysuoha Web 管理面板信息                   ")
 	fmt.Println("==========================================================")
 	fmt.Printf("面板直连地址   : %s/\n", baseURL)
 	fmt.Printf("%s: %s\n", argoLabel, argoValue)

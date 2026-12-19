@@ -5,7 +5,7 @@ import (
 	"net"
 	"strings"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
 )
 
 const (
@@ -249,7 +249,7 @@ func buildClashYAML(proxyLines []string, proxyNames []string, cfg config.PanelCo
 
 	// 1. Global settings (cross-client safe; leaves TUN/API controller to GUI client)
 	lines = append(lines,
-		"# New-Suoha Mihomo / Clash Meta Smart Routing Configuration",
+		"# mysuoha Mihomo / Clash Meta Smart Routing Configuration",
 		"mixed-port: 7890",
 		"socks-port: 7891",
 		"allow-lan: false",

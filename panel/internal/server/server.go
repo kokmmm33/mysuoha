@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/firewall"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/proxy"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/subgen"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/supervisor"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/firewall"
+	"github.com/kokmmm33/mysuoha/panel/internal/proxy"
+	"github.com/kokmmm33/mysuoha/panel/internal/subgen"
+	"github.com/kokmmm33/mysuoha/panel/internal/supervisor"
 )
 
 // PortSwitchFunc validates and hot-switches the active TCP listener to newPort.
@@ -214,7 +214,7 @@ func (h *Handler) serveSubscriptionFile(w http.ResponseWriter, r *http.Request, 
 		contentType = "text/yaml; charset=utf-8"
 	}
 
-	titleB64 := base64.StdEncoding.EncodeToString([]byte("New-Suoha"))
+	titleB64 := base64.StdEncoding.EncodeToString([]byte("mysuoha"))
 	w.Header().Set("Profile-Title", "base64:"+titleB64)
 	w.Header().Set("Content-Type", contentType)
 	w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate")

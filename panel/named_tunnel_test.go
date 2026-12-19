@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/config"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/server"
-	"github.com/kokmmm33/newsuoha.sh/panel/internal/supervisor"
+	"github.com/kokmmm33/mysuoha/panel/internal/config"
+	"github.com/kokmmm33/mysuoha/panel/internal/server"
+	"github.com/kokmmm33/mysuoha/panel/internal/supervisor"
 )
 
 func writeMockExecutable(t *testing.T, path, scriptBody string) {

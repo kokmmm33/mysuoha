@@ -39,6 +39,7 @@
     fallbacksDraft: [],
     exitProxies: [],
     exitRoutes: {},
+    savedProtocols: "",
     realityScanRan: false,
     realityScanning: false,
     realityScanResults: [],
@@ -342,6 +343,8 @@
     state.exitProxies = (proto.exit_proxies || []).map(p => ({ ...p }));
     state.exitRoutes = { ...proto.exit_routes };
     renderExitRoutes();
+    state.savedProtocols = JSON.stringify(readProtocolsConfig());
+    $("protocol-save").classList.remove("is-dirty");
 
     // Preferred IPs & Fallbacks
     state.selectedCFPort = proto.tls_default_port || 443;
@@ -633,23 +636,18 @@
   };
 
   function renderExitRoutes() {
-    const routes = $("exit-routes");
-    routes.replaceChildren();
-    for (const [tag, name] of Object.entries(exitProtocols)) {
-      const label = document.createElement("label");
-      label.className = "field";
-      label.innerHTML = `<span class="field-label">${name}</span><select id="exit-${tag}"></select>`;
-      const select = label.querySelector("select");
-      select.add(new Option("直连", ""));
+    for (const tag of Object.keys(exitProtocols)) {
+      const select = $("exit-" + tag);
+      select.replaceChildren(new Option("直连", ""));
       for (const p of state.exitProxies) {
         select.add(new Option(`${p.name} · ${p.type.toUpperCase()}`, p.id));
       }
       select.value = state.exitRoutes[tag] || "";
       select.onchange = () => {
         state.exitRoutes[tag] = select.value;
+        updateProtocolSaveBar();
         renderExitList();
       };
-      routes.append(label);
     }
     renderExitList();
   }
@@ -684,6 +682,7 @@
       edit.onclick = () => openExitEditor(p);
       remove.onclick = () => {
         state.exitProxies.splice(i, 1);
+        updateProtocolSaveBar();
         renderExitRoutes();
       };
       list.append(row);
@@ -722,45 +721,52 @@
         state.exitProxies.push(p);
       }
       $("exit-dialog").close();
+      updateProtocolSaveBar();
       renderExitRoutes();
     };
     $("exit-dialog").showModal();
   }
 
-  async function saveProtocolsConfig(overridePatch) {
+  function readProtocolsConfig() {
+    const curProto = state.overview?.config?.protocols || {};
+    return {
+      exit_proxies: state.exitProxies,
+      exit_routes: state.exitRoutes,
+      node_tag: $("proto-node-tag").value.trim(),
+      uuid: $("proto-uuid").value.trim(),
+      tls_default_port: Number($("proto-tls-port").value) || 443,
+      reality_enabled: $("proto-reality-enabled").checked,
+      reality_port: Number($("proto-reality-port").value) || 24443,
+      reality_sni: $("proto-reality-sni").value.trim() || "www.apple.com",
+      reality_fingerprint: "chrome",
+      reality_short_id: $("proto-reality-sid").value.trim(),
+      reality_private_key: $("proto-reality-priv").value.trim(),
+      reality_public_key: $("proto-reality-pub").value.trim(),
+      vless_enabled: $("proto-vless-enabled").checked,
+      vless_path: $("proto-vless-path").value.trim(),
+      vless_local_port: Number($("proto-vless-port").value) || 18201,
+      trojan_enabled: $("proto-trojan-enabled").checked,
+      trojan_path: $("proto-trojan-path").value.trim(),
+      trojan_local_port: Number($("proto-trojan-port").value) || 18202,
+      ipv6_ss_enabled: $("proto-ss-enabled").checked,
+      ipv6_addr: $("proto-ss-ipv6").value.trim(),
+      ss_port: Number($("proto-ss-port").value) || 32888,
+      ss_method: $("proto-ss-method").value,
+      ss_password: $("proto-ss-pass").value.trim(),
+      server_host_override: curProto.server_host_override || ""
+    };
+  }
+
+  function updateProtocolSaveBar() {
+    const changed = JSON.stringify(readProtocolsConfig()) !== state.savedProtocols;
+    $("protocol-save").classList.toggle("is-dirty", changed);
+  }
+
+  async function saveProtocolsConfig() {
     const btn = $("btn-save-protocols");
-    if (btn) btn.disabled = true;
+    btn.disabled = true;
     try {
-      const curProto = (state.overview && state.overview.config && state.overview.config.protocols) || {};
-      const payload = Object.assign(
-        {
-          exit_proxies: state.exitProxies,
-          exit_routes: state.exitRoutes,
-          node_tag: $("proto-node-tag").value.trim(),
-          uuid: $("proto-uuid").value.trim(),
-          tls_default_port: Number($("proto-tls-port").value) || 443,
-          reality_enabled: $("proto-reality-enabled").checked,
-          reality_port: Number($("proto-reality-port").value) || 24443,
-          reality_sni: $("proto-reality-sni").value.trim() || "www.apple.com",
-          reality_fingerprint: "chrome",
-          reality_short_id: $("proto-reality-sid").value.trim(),
-          reality_private_key: $("proto-reality-priv").value.trim(),
-          reality_public_key: $("proto-reality-pub").value.trim(),
-          vless_enabled: $("proto-vless-enabled").checked,
-          vless_path: $("proto-vless-path").value.trim(),
-          vless_local_port: Number($("proto-vless-port").value) || 18201,
-          trojan_enabled: $("proto-trojan-enabled").checked,
-          trojan_path: $("proto-trojan-path").value.trim(),
-          trojan_local_port: Number($("proto-trojan-port").value) || 18202,
-          ipv6_ss_enabled: $("proto-ss-enabled").checked,
-          ipv6_addr: $("proto-ss-ipv6").value.trim(),
-          ss_port: Number($("proto-ss-port").value) || 32888,
-          ss_method: $("proto-ss-method").value,
-          ss_password: $("proto-ss-pass").value.trim(),
-          server_host_override: curProto.server_host_override || ""
-        },
-        overridePatch || {}
-      );
+      const payload = readProtocolsConfig();
       await apiFetch("/api/admin/protocols/apply", {
         method: "POST",
         body: JSON.stringify(payload)
@@ -815,6 +821,7 @@
         if (!item) return;
         $("proto-reality-sni").value = item.domain;
         highlightRealitySNIPill(item.domain);
+        updateProtocolSaveBar();
         showToast(`已填入 SNI 域名: ${item.domain}（点击底部保存后生效）`);
       });
     });
@@ -825,7 +832,8 @@
         if (!item) return;
         $("proto-reality-sni").value = item.domain;
         highlightRealitySNIPill(item.domain);
-        await saveProtocolsConfig({ reality_sni: item.domain });
+        updateProtocolSaveBar();
+        await saveProtocolsConfig();
       });
     });
   }
@@ -1645,6 +1653,31 @@
       }
     });
 
+    // Expand a protocol without changing its enable switch or resetting form values.
+    const detailsButtons = Array.from(document.querySelectorAll(".inbound-expand"));
+    const expandAll = $("btn-expand-protocols");
+    function setDetails(button, open) {
+      button.setAttribute("aria-expanded", String(open));
+      button.textContent = open ? "收起" : "配置";
+      $(button.getAttribute("aria-controls")).classList.toggle("hidden", !open);
+    }
+    const allOpen = () => detailsButtons.every(button => button.getAttribute("aria-expanded") === "true");
+    for (const button of detailsButtons) {
+      button.onclick = () => {
+        setDetails(button, button.getAttribute("aria-expanded") !== "true");
+        expandAll.textContent = allOpen() ? "全部收起" : "全部展开";
+      };
+    }
+    expandAll.onclick = () => {
+      const open = !allOpen();
+      detailsButtons.forEach(button => setDetails(button, open));
+      expandAll.textContent = open ? "全部收起" : "全部展开";
+    };
+
+    $("pane-protocols").addEventListener("input", (event) => {
+      if (event.target.id.startsWith("proto-")) updateProtocolSaveBar();
+    });
+
     // Protocols Actions
     $("btn-rotate-node-uuid").addEventListener("click", async () => {
       if (!window.confirm("确定重新随机生成节点 UUID 与 WebSocket 路径吗？客户端点击“更新订阅”即可同步。")) return;
@@ -1665,6 +1698,7 @@
         const res = await apiFetch("/api/admin/network/detect", { method: "POST", body: "{}" });
         if (res.network && res.network.ipv6_addr) {
           $("proto-ss-ipv6").value = res.network.ipv6_addr;
+          updateProtocolSaveBar();
           showToast("检测到公网 IPv6: " + res.network.ipv6_addr);
         } else {
           showToast("未检测到可用的公网 IPv6 地址", true);
@@ -1684,6 +1718,7 @@
         const sni = pill.getAttribute("data-sni") || "www.apple.com";
         $("proto-reality-sni").value = sni;
         highlightRealitySNIPill(sni);
+        updateProtocolSaveBar();
       });
     });
 
@@ -1708,6 +1743,7 @@
       const box = $("reality-scanner-box");
       const opening = box.classList.contains("hidden");
       box.classList.toggle("hidden", !opening);
+      $("btn-toggle-reality-scan").setAttribute("aria-expanded", String(opening));
       if (opening && !state.realityScanRan && !state.realityScanning) {
         runRealityScan("preset", "");
       }
@@ -1716,6 +1752,7 @@
     $("btn-verify-reality-sni").addEventListener("click", () => {
       const cur = $("proto-reality-sni").value.trim() || "www.apple.com";
       $("reality-scanner-box").classList.remove("hidden");
+      $("btn-toggle-reality-scan").setAttribute("aria-expanded", "true");
       runRealityScan("custom", cur);
     });
 

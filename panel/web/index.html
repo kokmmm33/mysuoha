@@ -384,24 +384,41 @@
 
     <!-- ==================== Tab 3: Protocol Config ==================== -->
     <section id="pane-protocols" class="section-stack hidden">
-      <article class="panel-card">
+      <!-- Card 1: Basic Node Parameters -->
+      <article class="panel-card proto-card">
         <div class="card-header">
-          <h2 class="card-title"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h3m4 0h9M4 12h9m4 0h3M4 18h3m4 0h9M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-6 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>基础节点参数</h2>
-          <button id="btn-rotate-node-uuid" type="button" class="btn btn-sm">重置 UUID 与路径</button>
+          <div class="proto-heading">
+            <span class="proto-heading-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 6h3m4 0h9M4 12h9m4 0h3M4 18h3m4 0h9M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-6 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg>
+            </span>
+            <div>
+              <h2 class="card-title">基础节点参数</h2>
+              <p class="card-desc">控制生成节点的命名标识、共享认证凭据与 Cloudflare 默认 TLS 端口。</p>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button id="btn-rotate-node-uuid" type="button" class="btn btn-sm">
+              <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8m0-5v5h-5"/></svg>
+              重置 UUID 与路径
+            </button>
+          </div>
         </div>
         <div class="form-grid protocol-basics">
-          <div class="field">
+          <div class="field proto-field-tag">
             <label class="field-label" for="proto-node-tag">节点名称前缀</label>
             <input id="proto-node-tag" type="text" placeholder="Argo_Node" />
           </div>
-          <div class="field">
-            <label class="field-label" for="proto-uuid">节点共享 UUID / Trojan 密码</label>
-            <input id="proto-uuid" type="text" class="mono" />
+          <div class="field proto-field-uuid">
+            <label class="field-label" for="proto-uuid">
+              <span>节点共享 UUID / Trojan 密码</span>
+              <span class="field-hint">所有节点共用</span>
+            </label>
+            <input id="proto-uuid" type="text" class="mono" spellcheck="false" />
           </div>
-          <div class="field">
+          <div class="field proto-field-tls">
             <label class="field-label" for="proto-tls-port">Cloudflare TLS 端口</label>
             <select id="proto-tls-port">
-              <option value="443">443 (默认推荐)</option>
+              <option value="443">443（默认推荐）</option>
               <option value="2053">2053</option>
               <option value="2083">2083</option>
               <option value="2087">2087</option>
@@ -412,254 +429,401 @@
         </div>
       </article>
 
-      <article class="panel-card inbound-panel">
+      <!-- Card 2: Inbound Protocols -->
+      <article class="panel-card proto-card inbound-panel">
         <div class="card-header">
-          <h2 class="card-title"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>入站协议</h2>
-          <button class="btn btn-sm" type="button" id="btn-expand-protocols">全部展开</button>
-        </div>
-        <div class="inbound-grid inbound-columns" aria-hidden="true">
-          <span>协议</span><span>监听端口</span><span>出口代理</span><span>启用</span>
+          <div class="proto-heading">
+            <span class="proto-heading-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>
+            </span>
+            <div>
+              <h2 class="card-title">
+                入站协议
+                <span id="protocol-enabled-count" class="proto-count-pill">已启用 0 / 4</span>
+              </h2>
+              <p class="card-desc">在此快速启停协议、调整端口与出口路由；点击「配置」展开协议专属参数。</p>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-sm" type="button" id="btn-expand-protocols">全部展开</button>
+          </div>
         </div>
 
-        <section class="inbound" aria-labelledby="title-vless">
+        <div class="inbound-grid inbound-columns" aria-hidden="true">
+          <span>协议</span>
+          <span>监听端口</span>
+          <span>出口路由</span>
+          <span class="col-center">启用</span>
+          <span class="col-right">详情</span>
+        </div>
+
+        <section class="inbound" data-proto-kind="vless" aria-labelledby="title-vless">
           <div class="inbound-grid">
             <div class="inbound-name">
               <span class="badge-proto vless"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8.5 12 3l9 5.5L12 14 3 8.5ZM3 13l9 5 9-5M3 17l9 5 9-5"/></svg></span>
-              <div><h3 id="title-vless">VLESS-WS</h3><span>Cloudflare Argo</span></div>
+              <div class="inbound-title-group">
+                <h3 id="title-vless">VLESS-WS</h3>
+                <span class="inbound-meta">
+                  <span class="inbound-mode-tag">Argo</span>
+                  <span>WebSocket</span>
+                </span>
+              </div>
             </div>
             <label class="inbound-port">
               <span>监听端口</span>
-              <input id="proto-vless-port" aria-label="VLESS-WS 监听端口" type="number" min="1024" max="65535" class="mono" />
+              <input id="proto-vless-port" aria-label="VLESS-WS 监听端口" type="number" min="1024" max="65535" class="mono" placeholder="18201" />
             </label>
             <label class="inbound-exit">
-              <span>出口代理</span>
+              <span>出口路由</span>
               <select id="exit-vless-in" aria-label="VLESS-WS 出口代理"><option value="">直连</option></select>
             </label>
-            <label class="toggle">
-              <input id="proto-vless-enabled" type="checkbox" aria-label="启用 VLESS-WS" />
-              <span class="toggle-track"></span>
-            </label>
-            <button type="button" class="inbound-expand" aria-label="VLESS-WS 详细配置" aria-expanded="false" aria-controls="details-vless">配置</button>
+            <div class="inbound-toggle-cell">
+              <label class="toggle">
+                <input id="proto-vless-enabled" type="checkbox" aria-label="启用 VLESS-WS" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="inbound-action-cell">
+              <button type="button" class="inbound-expand" aria-label="VLESS-WS 详细配置" aria-expanded="false" aria-controls="details-vless">
+                <span class="expand-label">配置</span>
+                <svg class="expand-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
           </div>
-          <div id="details-vless" class="form-grid inbound-details hidden">
-            <div class="field span-2">
-              <label class="field-label" for="proto-vless-path">WebSocket 路径（不含开头的 /）</label>
-              <input id="proto-vless-path" type="text" class="mono" placeholder="vl-xxxx" />
-              <span class="card-desc">通过 Argo 隧道接入，本地监听地址为 127.0.0.1。</span>
+          <div id="details-vless" class="inbound-details hidden">
+            <div class="details-inner form-grid">
+              <div class="field span-2">
+                <label class="field-label" for="proto-vless-path">
+                  <span>WebSocket 路径</span>
+                  <span class="field-hint">不含开头的 / · 本地监听 127.0.0.1</span>
+                </label>
+                <div class="input-affix">
+                  <span class="input-prefix mono" aria-hidden="true">/</span>
+                  <input id="proto-vless-path" type="text" class="mono" placeholder="vl-xxxx" spellcheck="false" />
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <section class="inbound" aria-labelledby="title-trojan">
+        <section class="inbound" data-proto-kind="trojan" aria-labelledby="title-trojan">
           <div class="inbound-grid">
             <div class="inbound-name">
               <span class="badge-proto trojan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4 4 8 8 10 4-2 8-6 8-10V6l-8-3ZM9 12l2 2 4-4"/></svg></span>
-              <div><h3 id="title-trojan">Trojan-WS</h3><span>Cloudflare Argo</span></div>
+              <div class="inbound-title-group">
+                <h3 id="title-trojan">Trojan-WS</h3>
+                <span class="inbound-meta">
+                  <span class="inbound-mode-tag">Argo</span>
+                  <span>WebSocket</span>
+                </span>
+              </div>
             </div>
             <label class="inbound-port">
               <span>监听端口</span>
-              <input id="proto-trojan-port" aria-label="Trojan-WS 监听端口" type="number" min="1024" max="65535" class="mono" />
+              <input id="proto-trojan-port" aria-label="Trojan-WS 监听端口" type="number" min="1024" max="65535" class="mono" placeholder="18202" />
             </label>
             <label class="inbound-exit">
-              <span>出口代理</span>
+              <span>出口路由</span>
               <select id="exit-trojan-in" aria-label="Trojan-WS 出口代理"><option value="">直连</option></select>
             </label>
-            <label class="toggle">
-              <input id="proto-trojan-enabled" type="checkbox" aria-label="启用 Trojan-WS" />
-              <span class="toggle-track"></span>
-            </label>
-            <button type="button" class="inbound-expand" aria-label="Trojan-WS 详细配置" aria-expanded="false" aria-controls="details-trojan">配置</button>
+            <div class="inbound-toggle-cell">
+              <label class="toggle">
+                <input id="proto-trojan-enabled" type="checkbox" aria-label="启用 Trojan-WS" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="inbound-action-cell">
+              <button type="button" class="inbound-expand" aria-label="Trojan-WS 详细配置" aria-expanded="false" aria-controls="details-trojan">
+                <span class="expand-label">配置</span>
+                <svg class="expand-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
           </div>
-          <div id="details-trojan" class="form-grid inbound-details hidden">
-            <div class="field span-2">
-              <label class="field-label" for="proto-trojan-path">WebSocket 路径（不含开头的 /）</label>
-              <input id="proto-trojan-path" type="text" class="mono" placeholder="tr-xxxx" />
-              <span class="card-desc">通过 Argo 隧道接入，本地监听地址为 127.0.0.1。</span>
+          <div id="details-trojan" class="inbound-details hidden">
+            <div class="details-inner form-grid">
+              <div class="field span-2">
+                <label class="field-label" for="proto-trojan-path">
+                  <span>WebSocket 路径</span>
+                  <span class="field-hint">不含开头的 / · 本地监听 127.0.0.1</span>
+                </label>
+                <div class="input-affix">
+                  <span class="input-prefix mono" aria-hidden="true">/</span>
+                  <input id="proto-trojan-path" type="text" class="mono" placeholder="tr-xxxx" spellcheck="false" />
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <section class="inbound" aria-labelledby="title-reality">
+        <section class="inbound" data-proto-kind="reality" aria-labelledby="title-reality">
           <div class="inbound-grid">
             <div class="inbound-name">
               <span class="badge-proto reality"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 14a6 6 0 1 0-5-5L3 16v5h5v-3h3v-2l2-2ZM16 8h.01"/></svg></span>
-              <div><h3 id="title-reality">VLESS-Reality</h3><span>XTLS Vision</span></div>
+              <div class="inbound-title-group">
+                <h3 id="title-reality">VLESS-Reality</h3>
+                <span class="inbound-meta">
+                  <span class="inbound-mode-tag direct">直连</span>
+                  <span>XTLS Vision</span>
+                </span>
+              </div>
             </div>
             <label class="inbound-port">
               <span>监听端口</span>
-              <input id="proto-reality-port" aria-label="VLESS-Reality 监听端口" type="number" min="1" max="65535" class="mono" placeholder="24443 或 443"/>
+              <input id="proto-reality-port" aria-label="VLESS-Reality 监听端口" type="number" min="1" max="65535" class="mono" placeholder="24443" />
             </label>
             <label class="inbound-exit">
-              <span>出口代理</span>
+              <span>出口路由</span>
               <select id="exit-vless-reality-in" aria-label="VLESS-Reality 出口代理"><option value="">直连</option></select>
             </label>
-            <label class="toggle">
-              <input id="proto-reality-enabled" type="checkbox" aria-label="启用 VLESS-Reality" />
-              <span class="toggle-track"></span>
-            </label>
-            <button type="button" class="inbound-expand" aria-label="VLESS-Reality 详细配置" aria-expanded="false" aria-controls="details-reality">配置</button>
+            <div class="inbound-toggle-cell">
+              <label class="toggle">
+                <input id="proto-reality-enabled" type="checkbox" aria-label="启用 VLESS-Reality" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="inbound-action-cell">
+              <button type="button" class="inbound-expand" aria-label="VLESS-Reality 详细配置" aria-expanded="false" aria-controls="details-reality">
+                <span class="expand-label">配置</span>
+                <svg class="expand-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
           </div>
-          <div id="details-reality" class="form-grid inbound-details hidden">
-            <div class="field span-2">
-              <label class="field-label" for="proto-reality-sni">伪装域名（SNI）<span class="field-hint">需支持 TLS 1.3 和 HTTP/2</span></label>
-              <div class="input-row sni-actions">
-                <input id="proto-reality-sni" type="text" class="mono" placeholder="www.apple.com" />
-                <button id="btn-verify-reality-sni" type="button" class="btn btn-sm">检测此域名</button>
-                <button id="btn-toggle-reality-scan" type="button" class="btn btn-sm" aria-controls="reality-scanner-box" aria-expanded="false">服务器扫描可用域名</button>
-              </div>
-              <div class="port-pills" id="reality-sni-pills">
-                <button type="button" class="port-pill" data-sni="www.apple.com">www.apple.com (默认)</button>
-                <button type="button" class="port-pill" data-sni="itunes.apple.com">itunes.apple.com</button>
-                <button type="button" class="port-pill" data-sni="updates.cdn-apple.com">updates.cdn-apple.com</button>
-                <button type="button" class="port-pill" data-sni="swdist.apple.com">swdist.apple.com</button>
-                <button type="button" class="port-pill" data-sni="www.microsoft.com">www.microsoft.com</button>
-                <button type="button" class="port-pill" data-sni="aws.amazon.com">aws.amazon.com</button>
-              </div>
-            </div>
-            <!-- Interactive Server Reality SNI Scanner Panel -->
-            <div id="reality-scanner-box" class="field span-2 hidden">
-              <div class="panel-card" style="background:var(--bg-elevated);padding:14px 16px;">
-                <div class="card-header" style="margin-bottom:10px;">
-                  <div>
-                    <h3 class="card-title" style="font-size:14px;">SNI 域名扫描</h3>
-                    <p class="card-desc">服务器检查 TLS 1.3、HTTP/2 和证书链，结果按握手延迟排序。</p>
+          <div id="details-reality" class="inbound-details hidden">
+            <div class="details-inner details-stack">
+              <div class="details-group">
+                <div class="field">
+                  <label class="field-label" for="proto-reality-sni">
+                    <span>伪装域名（SNI）</span>
+                    <span class="field-hint">需支持 TLS 1.3 和 HTTP/2 · 常用端口 24443 / 443</span>
+                  </label>
+                  <div class="input-row sni-actions">
+                    <input id="proto-reality-sni" type="text" class="mono" placeholder="www.apple.com" spellcheck="false" />
+                    <button id="btn-verify-reality-sni" type="button" class="btn btn-sm">检测此域名</button>
+                    <button id="btn-toggle-reality-scan" type="button" class="btn btn-sm" aria-controls="reality-scanner-box" aria-expanded="false">扫描可用域名</button>
                   </div>
-                  <div class="card-actions">
-                    <button id="btn-scan-preset" type="button" class="btn btn-primary btn-sm">扫描优选域名池</button>
-                    <button id="btn-scan-neighbor" type="button" class="btn btn-sm">扫描邻近域名 (/24)</button>
+                  <div class="port-pills" id="reality-sni-pills">
+                    <button type="button" class="port-pill" data-sni="www.apple.com">www.apple.com · 默认</button>
+                    <button type="button" class="port-pill" data-sni="itunes.apple.com">itunes.apple.com</button>
+                    <button type="button" class="port-pill" data-sni="updates.cdn-apple.com">updates.cdn-apple.com</button>
+                    <button type="button" class="port-pill" data-sni="swdist.apple.com">swdist.apple.com</button>
+                    <button type="button" class="port-pill" data-sni="www.microsoft.com">www.microsoft.com</button>
+                    <button type="button" class="port-pill" data-sni="aws.amazon.com">aws.amazon.com</button>
                   </div>
                 </div>
 
-                <div class="input-row" style="margin-bottom:10px;">
-                  <input id="reality-scan-custom-input" type="text" class="mono" aria-label="自定义检测域名" placeholder="多个域名用逗号或空格分隔" />
-                  <button id="btn-scan-custom" type="button" class="btn btn-sm">检测指定域名</button>
-                </div>
+                <!-- Interactive Server Reality SNI Scanner Panel -->
+                <div id="reality-scanner-box" class="scanner-panel hidden">
+                  <div class="scanner-header">
+                    <div>
+                      <h4 class="scanner-title">SNI 域名扫描器</h4>
+                      <p class="card-desc">服务器实时检查 TLS 1.3、HTTP/2 与证书链，按握手延迟排序。</p>
+                    </div>
+                    <div class="card-actions">
+                      <button id="btn-scan-preset" type="button" class="btn btn-primary btn-sm">扫描优选域名池</button>
+                      <button id="btn-scan-neighbor" type="button" class="btn btn-sm">扫描邻近域名 (/24)</button>
+                    </div>
+                  </div>
 
-                <div id="reality-scan-note" class="helper-banner hidden" style="margin-bottom:10px;padding:8px 12px;font-size:12px;"></div>
+                  <div class="input-row scanner-custom-row">
+                    <input id="reality-scan-custom-input" type="text" class="mono" aria-label="自定义检测域名" placeholder="输入自定义域名，多个用逗号或空格分隔" spellcheck="false" />
+                    <button id="btn-scan-custom" type="button" class="btn btn-sm">检测指定域名</button>
+                  </div>
 
-                <div class="table-wrap" style="max-height:260px;overflow-y:auto;">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>候选 SNI 域名</th>
-                        <th style="width:130px;">协议兼容性</th>
-                        <th style="width:85px;">握手延迟</th>
-                        <th>解析 IP / 证书签发机构</th>
-                        <th style="width:155px;text-align:right;">操作</th>
-                      </tr>
-                    </thead>
-                    <tbody id="reality-scan-tbody">
-                      <tr><td colspan="5" class="empty-placeholder">选择上方的扫描方式开始检测</td></tr>
-                    </tbody>
-                  </table>
+                  <div id="reality-scan-note" class="helper-banner scanner-note hidden"></div>
+
+                  <div class="table-wrap scanner-table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>候选 SNI 域名</th>
+                          <th style="width:108px;">协议兼容性</th>
+                          <th style="width:82px;">握手延迟</th>
+                          <th>解析 IP / 证书签发机构</th>
+                          <th style="width:148px;text-align:right;">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody id="reality-scan-tbody">
+                        <tr><td colspan="5" class="empty-placeholder">选择上方的扫描方式开始检测</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
+
+              <div class="details-divider"></div>
+
+              <div class="details-group">
+                <div class="details-subhead">
+                  <span class="details-subtitle">X25519 密钥对与 Short ID</span>
+                  <button id="btn-regen-reality-keys" type="button" class="btn btn-sm">
+                    <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8m0-5v5h-5"/></svg>
+                    重新生成密钥对
+                  </button>
+                </div>
+                <div class="form-grid reality-keys-grid">
+                  <div class="field">
+                    <label class="field-label" for="proto-reality-sid">Short ID</label>
+                    <input id="proto-reality-sid" type="text" class="mono" placeholder="8–16 位十六进制" spellcheck="false" />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="proto-reality-pub">公钥（自动派生）</label>
+                    <input id="proto-reality-pub" type="text" class="mono" readonly />
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="proto-reality-priv">私钥（留空保留原值）</label>
+                    <input id="proto-reality-priv" type="text" class="mono" autocomplete="off" spellcheck="false" placeholder="留空则保持现有私钥" />
+                  </div>
+                </div>
+              </div>
+
+              <p class="details-tip">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg>
+                <span>保存时将自动放行本机防火墙端口；若使用云服务器，还需在云厂商安全组放行对应的 TCP 端口。</span>
+              </p>
             </div>
-            <div class="field span-2 reality-keys">
-              <label class="field-label" for="proto-reality-sid">Short ID</label>
-              <input id="proto-reality-sid" type="text" class="mono" placeholder="8–16 位十六进制" />
-              <button id="btn-regen-reality-keys" type="button" class="btn btn-sm">重新生成密钥对</button>
-            </div>
-            <div class="field">
-              <label class="field-label" for="proto-reality-pub">公钥（由私钥生成）</label>
-              <input id="proto-reality-pub" type="text" class="mono" readonly />
-            </div>
-            <div class="field">
-              <label class="field-label" for="proto-reality-priv">私钥（留空保留原值）</label>
-              <input id="proto-reality-priv" type="text" class="mono" autocomplete="off" />
-            </div>
-            <p class="field span-2 card-desc">保存时会自动放行本机防火墙端口。使用云服务器时，还需在安全组放行对应的 TCP 端口。</p>
           </div>
         </section>
 
-        <section class="inbound" aria-labelledby="title-ss">
+        <section class="inbound" data-proto-kind="ss" aria-labelledby="title-ss">
           <div class="inbound-grid">
             <div class="inbound-name">
               <span class="badge-proto ss"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3 3 10l8 3 3 8 7-18ZM11 13 21 3"/></svg></span>
-              <div><h3 id="title-ss">IPv6 SS</h3><span>Shadowsocks</span></div>
+              <div class="inbound-title-group">
+                <h3 id="title-ss">IPv6 SS</h3>
+                <span class="inbound-meta">
+                  <span class="inbound-mode-tag direct">直连</span>
+                  <span>Shadowsocks</span>
+                </span>
+              </div>
             </div>
             <label class="inbound-port">
               <span>监听端口</span>
-              <input id="proto-ss-port" aria-label="IPv6 SS 监听端口" type="number" min="1" max="65535" class="mono" />
+              <input id="proto-ss-port" aria-label="IPv6 SS 监听端口" type="number" min="1" max="65535" class="mono" placeholder="32888" />
             </label>
             <label class="inbound-exit">
-              <span>出口代理</span>
+              <span>出口路由</span>
               <select id="exit-ss-ipv6" aria-label="IPv6 SS 出口代理"><option value="">直连</option></select>
             </label>
-            <label class="toggle">
-              <input id="proto-ss-enabled" type="checkbox" aria-label="启用 IPv6 SS" />
-              <span class="toggle-track"></span>
-            </label>
-            <button type="button" class="inbound-expand" aria-label="IPv6 SS 详细配置" aria-expanded="false" aria-controls="details-ss">配置</button>
+            <div class="inbound-toggle-cell">
+              <label class="toggle">
+                <input id="proto-ss-enabled" type="checkbox" aria-label="启用 IPv6 SS" />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <div class="inbound-action-cell">
+              <button type="button" class="inbound-expand" aria-label="IPv6 SS 详细配置" aria-expanded="false" aria-controls="details-ss">
+                <span class="expand-label">配置</span>
+                <svg class="expand-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
           </div>
-          <div id="details-ss" class="form-grid inbound-details hidden">
-            <div class="field span-2">
-              <label class="field-label" for="proto-ss-ipv6">本机公网 IPv6 地址</label>
-              <div class="input-row">
-                <input id="proto-ss-ipv6" type="text" class="mono" placeholder="自动检测或手动填写公网 IPv6" />
-                <button id="btn-fill-ipv6" type="button" class="btn btn-sm">自动检测</button>
+          <div id="details-ss" class="inbound-details hidden">
+            <div class="details-inner form-grid">
+              <div class="field span-2">
+                <label class="field-label" for="proto-ss-ipv6">本机公网 IPv6 地址</label>
+                <div class="input-row">
+                  <input id="proto-ss-ipv6" type="text" class="mono" placeholder="自动检测或手动填写公网 IPv6" spellcheck="false" />
+                  <button id="btn-fill-ipv6" type="button" class="btn btn-sm">自动检测</button>
+                </div>
               </div>
-            </div>
-            <div class="field">
-              <label class="field-label" for="proto-ss-method">加密方式</label>
-              <select id="proto-ss-method">
-                <option value="aes-128-gcm">aes-128-gcm (默认高兼容)</option>
-                <option value="aes-256-gcm">aes-256-gcm</option>
-                <option value="chacha20-ietf-poly1305">chacha20-ietf-poly1305</option>
-              </select>
-            </div>
-            <div class="field">
-              <label class="field-label" for="proto-ss-pass">Shadowsocks 密码</label>
-              <input id="proto-ss-pass" type="text" class="mono" />
+              <div class="field">
+                <label class="field-label" for="proto-ss-method">加密方式</label>
+                <select id="proto-ss-method">
+                  <option value="aes-128-gcm">aes-128-gcm（默认高兼容）</option>
+                  <option value="aes-256-gcm">aes-256-gcm</option>
+                  <option value="chacha20-ietf-poly1305">chacha20-ietf-poly1305</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="proto-ss-pass">Shadowsocks 密码</label>
+                <input id="proto-ss-pass" type="text" class="mono" spellcheck="false" />
+              </div>
             </div>
           </div>
         </section>
       </article>
 
-      <article class="panel-card">
+      <!-- Card 3: Exit Proxies -->
+      <article class="panel-card proto-card">
         <div class="card-header">
-          <h2 class="card-title"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>出口代理</h2>
-          <button type="button" id="btn-add-exit" class="btn btn-sm">＋ 添加代理</button>
+          <div class="proto-heading">
+            <span class="proto-heading-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>
+            </span>
+            <div>
+              <h2 class="card-title">
+                出口代理
+                <span id="exit-count-pill" class="proto-count-pill">0 个</span>
+              </h2>
+              <p class="card-desc">配置 SOCKS5 或 HTTP 上游出口，并在上方入站协议的「出口路由」中选择绑定。</p>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button type="button" id="btn-add-exit" class="btn btn-sm">
+              <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              添加代理
+            </button>
+          </div>
         </div>
-        <div id="exit-list" class="kv-list"></div>
-        <p class="card-desc">多个协议可共用代理。代理失效时停止转发，不回退直连。HTTP 仅支持 TCP，SOCKS5 转发 UDP 需要上游支持。</p>
+
+        <div id="exit-list" class="exit-list"></div>
+
+        <p class="details-tip exit-footnote">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg>
+          <span>多个协议可共用同一代理。代理失效时阻断转发，不回退直连；HTTP 仅支持 TCP，SOCKS5 转发 UDP 需上游支持。</span>
+        </p>
 
         <dialog id="exit-dialog" class="modal-dialog" aria-labelledby="exit-title">
           <form id="exit-form" autocomplete="off">
-            <h3 class="modal-title" id="exit-title">添加代理</h3>
+            <div class="exit-dialog-head">
+              <h3 class="modal-title" id="exit-title">添加代理</h3>
+              <button type="button" class="exit-dialog-close" id="exit-close-x" aria-label="关闭弹窗">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
             <div class="form-grid">
               <label class="field"><span class="field-label">代理名称</span>
                 <input name="name" type="text" required maxlength="64" placeholder="如 美国出口" />
               </label>
-              <label class="field"><span class="field-label">类型</span>
+              <label class="field"><span class="field-label">协议类型</span>
                 <select name="type"><option value="socks5">SOCKS5</option><option value="http">HTTP</option></select>
               </label>
               <label class="field"><span class="field-label">服务器地址</span>
-                <input name="host" type="text" required placeholder="IP 或域名" />
+                <input name="host" type="text" class="mono" required placeholder="IP 或域名" spellcheck="false" />
               </label>
               <label class="field"><span class="field-label">端口</span>
-                <input name="port" type="number" min="1" max="65535" required placeholder="1–65535" />
+                <input name="port" type="number" class="mono" min="1" max="65535" required placeholder="1–65535" />
               </label>
               <label class="field"><span class="field-label">用户名（可选）</span>
-                <input name="username" type="text" autocomplete="off" />
+                <input name="username" type="text" autocomplete="off" spellcheck="false" />
               </label>
               <label class="field"><span class="field-label">密码（可选）</span>
                 <input name="password" type="password" autocomplete="new-password" />
               </label>
             </div>
-            <p id="exit-note" class="card-desc"></p>
-            <div class="footer-bar">
+            <div id="exit-note" class="helper-banner exit-dialog-note"></div>
+            <div class="footer-bar exit-dialog-foot">
               <button type="button" class="btn" id="exit-cancel">取消</button>
-              <button type="submit" class="btn btn-primary">确定</button>
+              <button type="submit" class="btn btn-primary">确认保存</button>
             </div>
           </form>
         </dialog>
       </article>
 
+      <!-- Save Action Bar -->
       <footer class="panel-card protocol-save" id="protocol-save">
-        <strong>有未保存的更改</strong>
-        <span class="card-desc">保存后将重载 Xray 并更新订阅。</span>
-        <button id="btn-save-protocols" type="button" class="btn btn-primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v6h8V3M7 21v-8h10v8"/></svg>保存协议配置</button>
+        <div class="save-status">
+          <span class="save-dot" aria-hidden="true"></span>
+          <div class="save-status-copy">
+            <strong class="save-state-dirty">有未保存的更改</strong>
+            <span class="save-state-clean">当前配置已同步</span>
+            <span class="save-desc">保存后将重载 Xray 并更新订阅</span>
+          </div>
+        </div>
+        <button id="btn-save-protocols" type="button" class="btn btn-primary">
+          <svg class="btn-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v6h8V3M7 21v-8h10v8"/></svg>
+          保存协议配置
+        </button>
       </footer>
     </section>
 

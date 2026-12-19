@@ -343,6 +343,7 @@
     state.exitProxies = (proto.exit_proxies || []).map(p => ({ ...p }));
     state.exitRoutes = { ...proto.exit_routes };
     renderExitRoutes();
+    syncInboundVisualState();
     state.savedProtocols = JSON.stringify(readProtocolsConfig());
     $("protocol-save").classList.remove("is-dirty");
 
@@ -635,6 +636,40 @@
     "ss-ipv6": "IPv6 SS"
   };
 
+  const exitProtocolClasses = {
+    "vless-in": "vless",
+    "trojan-in": "trojan",
+    "vless-reality-in": "reality",
+    "ss-ipv6": "ss"
+  };
+
+  const inboundToggleMap = [
+    ["vless", "proto-vless-enabled"],
+    ["trojan", "proto-trojan-enabled"],
+    ["reality", "proto-reality-enabled"],
+    ["ss", "proto-ss-enabled"]
+  ];
+
+  function syncInboundVisualState() {
+    let activeCount = 0;
+    for (const [kind, inputId] of inboundToggleMap) {
+      const input = $(inputId);
+      const enabled = !!(input && input.checked);
+      if (enabled) activeCount += 1;
+      const row = document.querySelector(`.inbound[data-proto-kind="${kind}"]`);
+      if (row) row.classList.toggle("is-enabled", enabled);
+    }
+    const pill = $("protocol-enabled-count");
+    if (pill) {
+      pill.textContent = `已启用 ${activeCount} / ${inboundToggleMap.length}`;
+      pill.classList.toggle("has-active", activeCount > 0);
+    }
+    for (const tag of Object.keys(exitProtocols)) {
+      const select = $("exit-" + tag);
+      if (select) select.classList.toggle("is-proxied", !!select.value);
+    }
+  }
+
   function renderExitRoutes() {
     for (const tag of Object.keys(exitProtocols)) {
       const select = $("exit-" + tag);
@@ -643,8 +678,10 @@
         select.add(new Option(`${p.name} · ${p.type.toUpperCase()}`, p.id));
       }
       select.value = state.exitRoutes[tag] || "";
+      select.classList.toggle("is-proxied", !!select.value);
       select.onchange = () => {
         state.exitRoutes[tag] = select.value;
+        select.classList.toggle("is-proxied", !!select.value);
         updateProtocolSaveBar();
         renderExitList();
       };
@@ -657,24 +694,45 @@
       .map(tag => exitProtocols[tag]).join("、");
   }
 
+  function exitUserBadges(id) {
+    const tags = Object.keys(exitProtocols).filter(tag => state.exitRoutes[tag] === id);
+    if (!tags.length) {
+      return '<span class="exit-bind-empty">未绑定</span>';
+    }
+    return tags
+      .map(tag => `<span class="badge-proto ${exitProtocolClasses[tag]}">${escapeHTML(exitProtocols[tag])}</span>`)
+      .join("");
+  }
+
   function renderExitList() {
     const list = $("exit-list");
+    const countPill = $("exit-count-pill");
+    if (countPill) {
+      countPill.textContent = `${state.exitProxies.length} 个`;
+      countPill.classList.toggle("has-active", state.exitProxies.length > 0);
+    }
     list.replaceChildren();
     if (!state.exitProxies.length) {
-      list.innerHTML = '<div class="kv-item card-desc">尚未添加代理，各协议默认直连。</div>';
+      list.innerHTML = '<div class="exit-empty">尚未添加出口代理，所有协议默认直连出站。</div>';
+      return;
     }
     state.exitProxies.forEach((p, i) => {
       const users = exitUsers(p.id);
       const row = document.createElement("div");
-      row.className = "kv-item";
+      row.className = "exit-row";
       const host = p.host.includes(":") && !p.host.startsWith("[") ? "[" + p.host + "]" : p.host;
+      const typeKey = p.type === "http" ? "http" : "socks5";
+      const authChip = p.username ? '<span class="exit-auth-chip">需认证</span>' : "";
       row.innerHTML = `
-        <div class="kv-meta">
-          <div class="kv-value"><strong>${escapeHTML(p.name)}</strong> <span class="badge-tag">${escapeHTML(p.type.toUpperCase())}</span></div>
-          <div class="card-desc mono">${escapeHTML(host)}:${p.port}</div>
+        <div class="exit-info">
+          <div class="exit-name-line">
+            <strong>${escapeHTML(p.name)}</strong>
+            <span class="exit-type-badge ${typeKey}">${escapeHTML(p.type.toUpperCase())}</span>
+          </div>
+          <div class="exit-endpoint mono">${escapeHTML(host)}:${escapeHTML(p.port)}${authChip}</div>
         </div>
-        <span class="card-desc">${users || "未使用"}</span>
-        <div class="card-actions">
+        <div class="exit-bindings">${exitUserBadges(p.id)}</div>
+        <div class="exit-actions">
           <button type="button" class="btn btn-sm">编辑</button>
           <button type="button" class="btn btn-sm btn-danger" ${users ? 'disabled title="请先切换使用此代理的协议出口"' : ""}>删除</button>
         </div>`;
@@ -792,24 +850,26 @@
     tbody.innerHTML = results
       .map((r, idx) => {
         const catTag = r.category
-          ? ` <span class="badge-tag" style="margin-left:4px;">${escapeHTML(r.category)}</span>`
+          ? ` <span class="badge-tag">${escapeHTML(r.category)}</span>`
           : "";
         const compatBadge = r.valid
           ? '<span class="badge-proto ss">TLS1.3 + H2</span>'
           : '<span class="badge-proto trojan">不兼容</span>';
-        const latText = r.latency_ms > 0 ? `${Number(r.latency_ms)} ms` : "-";
+        const latNum = Number(r.latency_ms || 0);
+        const latText = latNum > 0 ? `${latNum} ms` : "-";
+        const latClass = latNum > 0 ? (latNum <= 80 ? "scanner-lat-good" : "scanner-lat-mid") : "";
         const detail = r.valid
           ? `${escapeHTML(r.ip || "-")}${r.issuer ? " · " + escapeHTML(r.issuer) : ""}`
-          : `<span style="color:var(--text-muted);">${escapeHTML(r.reason || "不支持 TLS 1.3 或 HTTP/2")}</span>`;
+          : `<span class="scanner-reason">${escapeHTML(r.reason || "不支持 TLS 1.3 或 HTTP/2")}</span>`;
         const actions = r.valid
           ? `<button type="button" class="btn btn-sm" data-reality-fill="${idx}">填入</button>
              <button type="button" class="btn btn-primary btn-sm" data-reality-apply="${idx}">设为并保存</button>`
-          : '<span class="mono" style="font-size:12px;color:var(--text-muted);">不可用</span>';
+          : '<span class="scanner-na">不可用</span>';
         return `<tr>
-          <td class="mono">${escapeHTML(r.domain)}${catTag}</td>
+          <td class="mono scanner-domain-cell">${escapeHTML(r.domain)}${catTag}</td>
           <td>${compatBadge}</td>
-          <td class="mono">${escapeHTML(latText)}</td>
-          <td style="font-size:12px;">${detail}</td>
+          <td class="mono ${latClass}">${escapeHTML(latText)}</td>
+          <td class="scanner-detail">${detail}</td>
           <td style="text-align:right;white-space:nowrap;">${actions}</td>
         </tr>`;
       })
@@ -1658,8 +1718,15 @@
     const expandAll = $("btn-expand-protocols");
     function setDetails(button, open) {
       button.setAttribute("aria-expanded", String(open));
-      button.textContent = open ? "收起" : "配置";
+      const label = button.querySelector(".expand-label");
+      if (label) {
+        label.textContent = open ? "收起" : "配置";
+      } else {
+        button.textContent = open ? "收起" : "配置";
+      }
       $(button.getAttribute("aria-controls")).classList.toggle("hidden", !open);
+      const row = button.closest(".inbound");
+      if (row) row.classList.toggle("is-open", open);
     }
     const allOpen = () => detailsButtons.every(button => button.getAttribute("aria-expanded") === "true");
     for (const button of detailsButtons) {
@@ -1674,9 +1741,14 @@
       expandAll.textContent = open ? "全部收起" : "全部展开";
     };
 
-    $("pane-protocols").addEventListener("input", (event) => {
-      if (event.target.id.startsWith("proto-")) updateProtocolSaveBar();
-    });
+    const handleProtocolFieldEvent = (event) => {
+      if (event.target.id && event.target.id.startsWith("proto-")) {
+        if (event.target.type === "checkbox") syncInboundVisualState();
+        updateProtocolSaveBar();
+      }
+    };
+    $("pane-protocols").addEventListener("input", handleProtocolFieldEvent);
+    $("pane-protocols").addEventListener("change", handleProtocolFieldEvent);
 
     // Protocols Actions
     $("btn-rotate-node-uuid").addEventListener("click", async () => {
@@ -1770,6 +1842,7 @@
 
     $("btn-add-exit").onclick = () => openExitEditor(null);
     $("exit-cancel").onclick = () => $("exit-dialog").close();
+    if ($("exit-close-x")) $("exit-close-x").onclick = () => $("exit-dialog").close();
     $("exit-dialog").onclose = () => $("exit-form").reset();
     $("exit-form").oninput = (event) => {
       for (const field of event.currentTarget.querySelectorAll("[name]")) field.setCustomValidity("");

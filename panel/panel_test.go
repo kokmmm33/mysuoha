@@ -290,6 +290,22 @@ func TestServerAuthClientAPIAndArgoGuard(t *testing.T) {
 	if !bytes.Contains(rootBody, []byte("mysuoha")) {
 		t.Errorf("expected embedded Web UI HTML")
 	}
+	if cc := resRoot.Header.Get("Cache-Control"); !strings.Contains(cc, "no-store") {
+		t.Errorf("expected no-store Cache-Control on /, got %q", cc)
+	}
+	for _, assetRef := range []string{`href="/style.css?v=`, `src="/qrcode.js?v=`, `src="/app.js?v=`} {
+		if !bytes.Contains(rootBody, []byte(assetRef)) {
+			t.Errorf("expected cache-busted asset reference %q in /", assetRef)
+		}
+	}
+	resJS, err := http.Get(ts.URL + "/app.js")
+	if err != nil || resJS.StatusCode != http.StatusOK {
+		t.Fatalf("GET /app.js failed: %v", err)
+	}
+	resJS.Body.Close()
+	if cc := resJS.Header.Get("Cache-Control"); !strings.Contains(cc, "no-cache") {
+		t.Errorf("expected no-cache Cache-Control on /app.js, got %q", cc)
+	}
 
 	// 2. Protected admin endpoint rejects unauthenticated requests
 	resUnauth, _ := http.Get(ts.URL + "/api/admin/overview")

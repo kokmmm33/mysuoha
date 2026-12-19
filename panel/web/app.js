@@ -673,6 +673,7 @@
   function renderExitRoutes() {
     for (const tag of Object.keys(exitProtocols)) {
       const select = $("exit-" + tag);
+      if (!select) continue;
       select.replaceChildren(new Option("直连", ""));
       for (const p of state.exitProxies) {
         select.add(new Option(`${p.name} · ${p.type.toUpperCase()}`, p.id));
@@ -706,6 +707,7 @@
 
   function renderExitList() {
     const list = $("exit-list");
+    if (!list) return;
     const countPill = $("exit-count-pill");
     if (countPill) {
       countPill.textContent = `${state.exitProxies.length} 个`;

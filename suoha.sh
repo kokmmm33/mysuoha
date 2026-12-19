@@ -191,23 +191,39 @@ download_panel_binary() {
 }
 
 install_management_script() {
+    local force_remote="${1:-}"
     mkdir -p "$DATA_DIR"
     local self_path="${BASH_SOURCE[0]:-}"
-    if [ -n "$self_path" ] && [ -f "$self_path" ]; then
+    if [ "$force_remote" != "remote" ] && [ -n "$self_path" ] && [ -f "$self_path" ]; then
         if [ "$(realpath "$self_path" 2>/dev/null || echo "$self_path")" != "$SCRIPT_DEST" ]; then
             cp -f "$self_path" "$SCRIPT_DEST"
         fi
     else
-        # 通过 bash -c "$(curl ...)" 执行时，从远程仓库保存管理脚本副本
+        # 通过 bash -c "$(curl ...)" 安装或 suoha update 自更新时，从远程仓库原子拉取最新脚本
+        local tmp_script="${SCRIPT_DEST}.download"
         local raw_urls=(
             "https://raw.githubusercontent.com/${SUOHA_REPO}/main/suoha.sh"
             "https://ghfast.top/https://raw.githubusercontent.com/${SUOHA_REPO}/main/suoha.sh"
+            "https://ghproxy.net/https://raw.githubusercontent.com/${SUOHA_REPO}/main/suoha.sh"
         )
+        local script_ok=0
         for u in "${raw_urls[@]}"; do
-            if curl -fsSL --connect-timeout 8 "$u" -o "$SCRIPT_DEST" 2>/dev/null && [ -s "$SCRIPT_DEST" ]; then
-                break
+            if curl -fsSL --connect-timeout 8 --max-time 30 "$u" -o "$tmp_script" 2>/dev/null && [ -s "$tmp_script" ]; then
+                if head -n 1 "$tmp_script" | grep -q '^#!/' && (! command -v bash >/dev/null 2>&1 || bash -n "$tmp_script" >/dev/null 2>&1); then
+                    script_ok=1
+                    break
+                fi
             fi
         done
+        if [ "$script_ok" -eq 1 ]; then
+            chmod +x "$tmp_script"
+            mv -f "$tmp_script" "$SCRIPT_DEST"
+        else
+            rm -f "$tmp_script"
+            if [ "$force_remote" = "remote" ]; then
+                warn "管理脚本自更新失败，已保留现有 ${SCRIPT_DEST}"
+            fi
+        fi
     fi
 
     if [ -f "$SCRIPT_DEST" ]; then
@@ -327,7 +343,7 @@ do_update() {
     info "正在暂停面板服务以更新二进制内核..."
     service_stop
     download_panel_binary
-    install_management_script
+    install_management_script remote
     service_start
     ok "面板更新完成，原有配置、订阅路径与优选数据均完整保留！"
 }

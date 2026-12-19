@@ -2,12 +2,15 @@ package server
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"io/fs"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 
@@ -29,7 +32,48 @@ type Handler struct {
 	sessions   *SessionManager
 	limiter    *LoginLimiter
 	webStatic  http.Handler
+	indexHTML  []byte
+	assetVer   string
 	switchPort PortSwitchFunc
+}
+
+func buildVersionedIndex(subFS fs.FS) ([]byte, string) {
+	entries, err := fs.ReadDir(subFS, ".")
+	if err != nil {
+		return nil, ""
+	}
+	names := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			names = append(names, entry.Name())
+		}
+	}
+	sort.Strings(names)
+
+	hasher := sha256.New()
+	var rawIndex []byte
+	for _, name := range names {
+		data, readErr := fs.ReadFile(subFS, name)
+		if readErr != nil {
+			continue
+		}
+		_, _ = hasher.Write([]byte(name))
+		_, _ = hasher.Write([]byte{0})
+		_, _ = hasher.Write(data)
+		_, _ = hasher.Write([]byte{0})
+		if name == "index.html" {
+			rawIndex = data
+		}
+	}
+	if len(rawIndex) == 0 {
+		return nil, ""
+	}
+	ver := hex.EncodeToString(hasher.Sum(nil))[:12]
+	html := string(rawIndex)
+	html = strings.ReplaceAll(html, `href="/style.css"`, fmt.Sprintf(`href="/style.css?v=%s"`, ver))
+	html = strings.ReplaceAll(html, `src="/qrcode.js"`, fmt.Sprintf(`src="/qrcode.js?v=%s"`, ver))
+	html = strings.ReplaceAll(html, `src="/app.js"`, fmt.Sprintf(`src="/app.js?v=%s"`, ver))
+	return []byte(html), ver
 }
 
 func NewHandler(store *config.Store, mgr *supervisor.Manager, webFS fs.FS, switchPort PortSwitchFunc) (*Handler, error) {
@@ -37,6 +81,7 @@ func NewHandler(store *config.Store, mgr *supervisor.Manager, webFS fs.FS, switc
 	if err != nil {
 		return nil, err
 	}
+	indexHTML, assetVer := buildVersionedIndex(subFS)
 	return &Handler{
 		store:      store,
 		mgr:        mgr,
@@ -44,6 +89,8 @@ func NewHandler(store *config.Store, mgr *supervisor.Manager, webFS fs.FS, switc
 		sessions:   NewSessionManager(),
 		limiter:    NewLoginLimiter(),
 		webStatic:  http.FileServer(http.FS(subFS)),
+		indexHTML:  indexHTML,
+		assetVer:   assetVer,
 		switchPort: switchPort,
 	}, nil
 }
@@ -138,8 +185,19 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"ok": false, "error": "Method not allowed"})
 		return
 	}
-	if reqPath == "/" || reqPath == "/index.html" {
-		w.Header().Set("Cache-Control", "no-cache")
+	if (reqPath == "/" || reqPath == "/index.html") && len(h.indexHTML) > 0 {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate")
+		w.Header().Set("Pragma", "no-cache")
+		w.WriteHeader(http.StatusOK)
+		if r.Method == http.MethodGet {
+			_, _ = w.Write(h.indexHTML)
+		}
+		return
+	}
+	if reqPath == "/" || reqPath == "/index.html" || reqPath == "/style.css" || reqPath == "/app.js" || reqPath == "/qrcode.js" {
+		w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate")
+		w.Header().Set("Pragma", "no-cache")
 	}
 	h.webStatic.ServeHTTP(w, r)
 }

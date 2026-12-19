@@ -603,6 +603,49 @@
           </div>
         </div>
 
+        <div class="divider"></div>
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">出口代理</h2>
+            <p class="card-desc">同一协议的所有节点共用出口。代理不可用时阻止连接，不回退直连。HTTP 仅支持 TCP，SOCKS5 转发 UDP 需要上游支持。</p>
+          </div>
+          <button type="button" id="btn-add-exit" class="btn btn-sm">＋ 添加代理</button>
+        </div>
+        <div id="exit-list" class="kv-list"></div>
+        <div id="exit-routes" class="form-grid"></div>
+        <p class="card-desc">代理和出口选择随协议配置一起保存。修改共享代理会影响所有使用它的协议。</p>
+
+        <dialog id="exit-dialog" class="modal-dialog" aria-labelledby="exit-title">
+          <form id="exit-form" autocomplete="off">
+            <h3 class="modal-title" id="exit-title">添加代理</h3>
+            <div class="form-grid">
+              <label class="field"><span class="field-label">代理名称</span>
+                <input name="name" type="text" required maxlength="64" placeholder="如 美国出口" />
+              </label>
+              <label class="field"><span class="field-label">类型</span>
+                <select name="type"><option value="socks5">SOCKS5</option><option value="http">HTTP</option></select>
+              </label>
+              <label class="field"><span class="field-label">服务器地址</span>
+                <input name="host" type="text" required placeholder="IP 或域名" />
+              </label>
+              <label class="field"><span class="field-label">端口</span>
+                <input name="port" type="number" min="1" max="65535" required placeholder="1–65535" />
+              </label>
+              <label class="field"><span class="field-label">用户名（可选）</span>
+                <input name="username" type="text" autocomplete="off" />
+              </label>
+              <label class="field"><span class="field-label">密码（可选）</span>
+                <input name="password" type="password" autocomplete="new-password" />
+              </label>
+            </div>
+            <p id="exit-note" class="card-desc"></p>
+            <div class="footer-bar">
+              <button type="button" class="btn" id="exit-cancel">取消</button>
+              <button type="submit" class="btn btn-primary">确定</button>
+            </div>
+          </form>
+        </dialog>
+
         <div class="footer-bar">
           <button id="btn-save-protocols" type="button" class="btn btn-primary">保存协议配置并热重载 Xray</button>
         </div>

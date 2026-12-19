@@ -37,6 +37,8 @@
     overview: null,
     prefDraft: [],
     fallbacksDraft: [],
+    exitProxies: [],
+    exitRoutes: {},
     realityScanRan: false,
     realityScanning: false,
     realityScanResults: [],
@@ -337,6 +339,10 @@
     $("proto-ss-method").value = proto.ss_method || "aes-128-gcm";
     $("proto-ss-pass").value = proto.ss_password || "";
 
+    state.exitProxies = (proto.exit_proxies || []).map(p => ({ ...p }));
+    state.exitRoutes = { ...proto.exit_routes };
+    renderExitRoutes();
+
     // Preferred IPs & Fallbacks
     state.selectedCFPort = proto.tls_default_port || 443;
     highlightPortPill(state.selectedCFPort);
@@ -619,6 +625,108 @@
     });
   }
 
+  const exitProtocols = {
+    "vless-in": "VLESS-WS",
+    "trojan-in": "Trojan-WS",
+    "vless-reality-in": "VLESS-Reality",
+    "ss-ipv6": "IPv6 SS"
+  };
+
+  function renderExitRoutes() {
+    const routes = $("exit-routes");
+    routes.replaceChildren();
+    for (const [tag, name] of Object.entries(exitProtocols)) {
+      const label = document.createElement("label");
+      label.className = "field";
+      label.innerHTML = `<span class="field-label">${name}</span><select id="exit-${tag}"></select>`;
+      const select = label.querySelector("select");
+      select.add(new Option("直连", ""));
+      for (const p of state.exitProxies) {
+        select.add(new Option(`${p.name} · ${p.type.toUpperCase()}`, p.id));
+      }
+      select.value = state.exitRoutes[tag] || "";
+      select.onchange = () => {
+        state.exitRoutes[tag] = select.value;
+        renderExitList();
+      };
+      routes.append(label);
+    }
+    renderExitList();
+  }
+
+  function exitUsers(id) {
+    return Object.keys(exitProtocols).filter(tag => state.exitRoutes[tag] === id)
+      .map(tag => exitProtocols[tag]).join("、");
+  }
+
+  function renderExitList() {
+    const list = $("exit-list");
+    list.replaceChildren();
+    if (!state.exitProxies.length) {
+      list.innerHTML = '<div class="kv-item card-desc">尚未添加代理，各协议默认直连。</div>';
+    }
+    state.exitProxies.forEach((p, i) => {
+      const users = exitUsers(p.id);
+      const row = document.createElement("div");
+      row.className = "kv-item";
+      const host = p.host.includes(":") && !p.host.startsWith("[") ? "[" + p.host + "]" : p.host;
+      row.innerHTML = `
+        <div class="kv-meta">
+          <div class="kv-value"><strong>${escapeHTML(p.name)}</strong> <span class="badge-tag">${escapeHTML(p.type.toUpperCase())}</span></div>
+          <div class="card-desc mono">${escapeHTML(host)}:${p.port}</div>
+        </div>
+        <span class="card-desc">${users || "未使用"}</span>
+        <div class="card-actions">
+          <button type="button" class="btn btn-sm">编辑</button>
+          <button type="button" class="btn btn-sm btn-danger" ${users ? 'disabled title="请先切换使用此代理的协议出口"' : ""}>删除</button>
+        </div>`;
+      const [edit, remove] = row.querySelectorAll("button");
+      edit.onclick = () => openExitEditor(p);
+      remove.onclick = () => {
+        state.exitProxies.splice(i, 1);
+        renderExitRoutes();
+      };
+      list.append(row);
+    });
+  }
+
+  function openExitEditor(proxy) {
+    const form = $("exit-form");
+    form.reset();
+    const fields = form.elements;
+    for (const field of form.querySelectorAll("[name]")) {
+      field.setCustomValidity("");
+      if (proxy) field.value = proxy[field.name] || "";
+    }
+    $("exit-title").textContent = proxy ? "编辑代理" : "添加代理";
+    fields.password.placeholder = proxy?.username ? "留空保留原密码" : "";
+    const users = proxy && exitUsers(proxy.id);
+    $("exit-note").textContent = (users ? "此修改将影响 " + users + "。" : "") + "无需认证时，请同时清空用户名和密码。";
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const p = Object.fromEntries(new FormData(form));
+      p.name = p.name.trim();
+      p.host = p.host.trim();
+      p.port = Number(p.port);
+      if (!p.name || state.exitProxies.some(x => x !== proxy && x.name === p.name)) {
+        fields.namedItem("name").setCustomValidity("请填写不重复的代理名称");
+      }
+      if (!p.host || /[\s/@]/.test(p.host)) fields.host.setCustomValidity("请填写 IP 或域名");
+      if (!p.username && p.password) fields.username.setCustomValidity("请填写用户名或清空密码");
+      if (p.username && !p.password && !proxy?.username) fields.password.setCustomValidity("请填写密码");
+      if (!form.reportValidity()) return;
+      if (proxy) {
+        Object.assign(proxy, p);
+      } else {
+        p.id = crypto.getRandomValues(new Uint32Array(4)).join("-");
+        state.exitProxies.push(p);
+      }
+      $("exit-dialog").close();
+      renderExitRoutes();
+    };
+    $("exit-dialog").showModal();
+  }
+
   async function saveProtocolsConfig(overridePatch) {
     const btn = $("btn-save-protocols");
     if (btn) btn.disabled = true;
@@ -626,6 +734,8 @@
       const curProto = (state.overview && state.overview.config && state.overview.config.protocols) || {};
       const payload = Object.assign(
         {
+          exit_proxies: state.exitProxies,
+          exit_routes: state.exitRoutes,
           node_tag: $("proto-node-tag").value.trim(),
           uuid: $("proto-uuid").value.trim(),
           tls_default_port: Number($("proto-tls-port").value) || 443,
@@ -656,7 +766,7 @@
         body: JSON.stringify(payload)
       });
       await loadOverview(true);
-      showToast("协议配置已保存，Xray 与订阅已同步更新");
+      showToast("协议配置已保存，订阅已更新");
     } catch (err) {
       showToast(err.message, true);
     } finally {
@@ -1621,6 +1731,12 @@
       }
     });
 
+    $("btn-add-exit").onclick = () => openExitEditor(null);
+    $("exit-cancel").onclick = () => $("exit-dialog").close();
+    $("exit-dialog").onclose = () => $("exit-form").reset();
+    $("exit-form").oninput = (event) => {
+      for (const field of event.currentTarget.querySelectorAll("[name]")) field.setCustomValidity("");
+    };
     $("btn-save-protocols").addEventListener("click", () => saveProtocolsConfig());
 
     // Preferred IPs & suoha-client Actions

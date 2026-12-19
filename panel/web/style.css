@@ -1023,3 +1023,36 @@ tr:last-child td {
     padding: 12px 14px;
   }
 }
+
+/* Protocol exits */
+#exit-list {
+  margin-bottom: 16px;
+}
+
+#exit-list .kv-meta {
+  flex-basis: 210px;
+  overflow-wrap: anywhere;
+}
+
+#exit-routes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+
+#exit-dialog {
+  max-width: min(520px, 94vw);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+#exit-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+#btn-add-exit {
+  flex-shrink: 0;
+}
+
+#exit-note,
+#exit-routes + .card-desc {
+  margin-top: 12px;
+}

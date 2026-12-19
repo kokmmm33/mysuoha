@@ -413,6 +413,9 @@ func (h *Handler) handleOverview(w http.ResponseWriter, _ *http.Request) {
 	// Sanitize password hash from JSON response
 	cfgSafe := cfg
 	cfgSafe.AdminPassHash = ""
+	for i := range cfgSafe.Protocols.ExitProxies {
+		cfgSafe.Protocols.ExitProxies[i].Password = ""
+	}
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":            true,
@@ -619,6 +622,10 @@ func (h *Handler) handleProtocolsApply(w http.ResponseWriter, r *http.Request) {
 	}
 
 	oldCfg := h.store.GetConfig()
+	if err := req.MergeExits(oldCfg.Protocols); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": err.Error()})
+		return
+	}
 	if strings.TrimSpace(req.RealitySNI) != "" && !config.IsValidRealityDomain(req.RealitySNI) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "Reality SNI 域名格式无效，请填写有效的域名 (例如 www.apple.com)"})
 		return

@@ -3,10 +3,12 @@ package config
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -45,6 +47,9 @@ type TunnelConfig struct {
 
 // ProtocolConfig defines supported protocols: VLESS-WS, Trojan-WS, VLESS-Reality-Vision direct, and IPv6 Shadowsocks direct.
 type ProtocolConfig struct {
+	ExitProxies        []ExitProxy       `json:"exit_proxies"`
+	ExitRoutes         map[string]string `json:"exit_routes"` // Xray inbound tag -> proxy ID (empty means direct)
+
 	NodeTag            string `json:"node_tag"`
 	UUID               string `json:"uuid"`
 	VLESSEnabled       bool   `json:"vless_enabled"`
@@ -208,34 +213,36 @@ func (s *Store) InitialGeneratedPassword() string {
 	return s.initPassPlain
 }
 
+func (c PanelConfig) clone() PanelConfig {
+	c.FallbackDomains = slices.Clone(c.FallbackDomains)
+	c.Protocols.ExitProxies = slices.Clone(c.Protocols.ExitProxies)
+	c.Protocols.ExitRoutes = maps.Clone(c.Protocols.ExitRoutes)
+	return c
+}
+
 func (s *Store) GetConfig() PanelConfig {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	out := s.cfg
-	out.FallbackDomains = append([]FallbackDomain(nil), s.cfg.FallbackDomains...)
-	return out
+	return s.cfg.clone()
 }
 
 func (s *Store) UpdateConfig(mutator func(cfg *PanelConfig) error) (PanelConfig, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	draft := s.cfg
-	draft.FallbackDomains = append([]FallbackDomain(nil), s.cfg.FallbackDomains...)
+	draft := s.cfg.clone()
 	if err := mutator(&draft); err != nil {
-		return s.cfg, err
+		return s.cfg.clone(), err
 	}
 	s.cfg = draft
 	s.normalizeLocked()
 	if err := s.saveConfigLocked(); err != nil {
-		return s.cfg, err
+		return s.cfg.clone(), err
 	}
 	if s.syncLegacy {
 		s.syncLegacyFilesLocked()
 	}
-	out := s.cfg
-	out.FallbackDomains = append([]FallbackDomain(nil), s.cfg.FallbackDomains...)
-	return out, nil
+	return s.cfg.clone(), nil
 }
 
 func (s *Store) GetPreferred() PreferredStore {

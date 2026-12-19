@@ -148,6 +148,12 @@ func FormatHostForURL(host string) string {
 // Generate builds the complete subscription bundle from PanelConfig, PreferredStore, and RuntimeState.
 func Generate(cfg config.PanelConfig, pref config.PreferredStore, rt RuntimeState) Bundle {
 	proto := cfg.Protocols
+	udpSetting := func(tag string) string {
+		if proxy := proto.ExitFor(tag); proxy != nil && proxy.Type == "http" {
+			return "    udp: false"
+		}
+		return "    udp: true"
+	}
 	nodeTag := config.SanitizeLabel(proto.NodeTag)
 	if nodeTag == "" {
 		nodeTag = "Argo_Node"
@@ -274,7 +280,7 @@ func Generate(cfg config.PanelConfig, pref config.PreferredStore, rt RuntimeStat
 				fmt.Sprintf("    uuid: %s", yamlQuote(proto.UUID)),
 				"    network: tcp",
 				"    tls: true",
-				"    udp: true",
+				udpSetting("vless-reality-in"),
 				"    flow: xtls-rprx-vision",
 				fmt.Sprintf("    servername: %s", yamlQuote(sni)),
 				fmt.Sprintf("    client-fingerprint: %s", yamlQuote("chrome")),
@@ -318,7 +324,7 @@ func Generate(cfg config.PanelConfig, pref config.PreferredStore, rt RuntimeStat
 				fmt.Sprintf("    uuid: %s", yamlQuote(proto.UUID)),
 				"    cipher: auto",
 				"    tls: true",
-				"    udp: true",
+				udpSetting("vless-in"),
 				"    client-fingerprint: chrome",
 				fmt.Sprintf("    servername: %s", yamlQuote(argoVL)),
 				"    network: ws",
@@ -360,7 +366,7 @@ func Generate(cfg config.PanelConfig, pref config.PreferredStore, rt RuntimeStat
 				fmt.Sprintf("    server: %s", yamlQuote(cleanRawHost(t.Host))),
 				fmt.Sprintf("    port: %d", t.Port),
 				fmt.Sprintf("    password: %s", yamlQuote(proto.UUID)),
-				"    udp: true",
+				udpSetting("trojan-in"),
 				"    client-fingerprint: chrome",
 				fmt.Sprintf("    sni: %s", yamlQuote(argoTR)),
 				"    network: ws",
@@ -395,7 +401,7 @@ func Generate(cfg config.PanelConfig, pref config.PreferredStore, rt RuntimeStat
 			fmt.Sprintf("    port: %d", proto.SSPort),
 			fmt.Sprintf("    cipher: %s", yamlQuote(proto.SSMethod)),
 			fmt.Sprintf("    password: %s", yamlQuote(proto.SSPassword)),
-			"    udp: true",
+			udpSetting("ss-ipv6"),
 		)
 	}
 

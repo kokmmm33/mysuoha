@@ -373,21 +373,60 @@ func BuildXrayConfig(proto config.ProtocolConfig) map[string]any {
 		})
 	}
 
-	return map[string]any{
-		"log": map[string]any{
-			"loglevel": "warning",
-		},
+	doc := map[string]any{
+		"log":      map[string]any{"loglevel": "warning"},
 		"inbounds": inbounds,
-		"outbounds": []map[string]any{
-			{
-				"protocol": "freedom",
-				"settings": map[string]any{},
-			},
-		},
 	}
+	outbounds := []map[string]any{{"protocol": "freedom", "settings": map[string]any{}}}
+	var rules []map[string]any
+	added := make(map[string]bool)
+	for _, inbound := range inbounds {
+		tag := inbound["tag"].(string)
+		p := proto.ExitFor(tag)
+		if p == nil {
+			continue
+		}
+		exit := "exit-" + p.ID
+		if !added[exit] {
+			server := map[string]any{"address": p.Host, "port": p.Port}
+			if p.Username != "" {
+				server["users"] = []map[string]string{{"user": p.Username, "pass": p.Password}}
+			}
+			protocol := p.Type
+			if protocol == "socks5" {
+				protocol = "socks"
+			}
+			outbounds = append(outbounds, map[string]any{
+				"tag": exit, "protocol": protocol,
+				"settings": map[string]any{"servers": []map[string]any{server}},
+			})
+			added[exit] = true
+		}
+		// HTTP CONNECT cannot carry UDP. Match UDP before the general inbound rule.
+		if p.Type == "http" {
+			if !added["block-udp"] {
+				outbounds = append(outbounds, map[string]any{"tag": "block-udp", "protocol": "blackhole"})
+				added["block-udp"] = true
+			}
+			rules = append(rules, map[string]any{
+				"type": "field", "inboundTag": []string{tag}, "network": "udp", "outboundTag": "block-udp",
+			})
+		}
+		rules = append(rules, map[string]any{
+			"type": "field", "inboundTag": []string{tag}, "outboundTag": exit,
+		})
+	}
+	doc["outbounds"] = outbounds
+	if len(rules) > 0 {
+		doc["routing"] = map[string]any{"rules": rules}
+	}
+	return doc
 }
 
 func (m *Manager) writeXrayConfig(proto config.ProtocolConfig) (string, error) {
+	if err := proto.ValidateExits(); err != nil {
+		return "", err
+	}
 	xrayDoc := BuildXrayConfig(proto)
 	raw, err := json.MarshalIndent(xrayDoc, "", "  ")
 	if err != nil {
